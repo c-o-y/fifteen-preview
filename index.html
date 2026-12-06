@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fifteen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f2ec;
+    --ink: #1a1814;
+    --muted: #6b6860;
+    --rule: rgb(26 24 20 / 10%);
+    --mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem 3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .wordmark, button, h1 { font: 300 12px var(--mono); letter-spacing: .15em; }
+  .wordmark, h1 { text-transform: uppercase; }
+  button { color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+  button:hover { color: var(--ink); }
+  main { position: relative; flex: 1; display: grid; place-items: center; }
+  svg { max-width: 75vw; height: auto; }
+  .tagline {
+    position: absolute;
+    bottom: 3rem;
+    left: 3rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.65;
+  }
+  .tagline em { color: var(--ink); font-style: normal; }
+  dialog {
+    width: min(500px, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    padding: 3rem;
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    color: var(--ink);
+  }
+  dialog::backdrop { background: rgb(245 242 236 / 95%); }
+  dialog form { position: absolute; top: 1rem; right: 1rem; }
+  dialog h1 { margin: 0 0 1.5rem; }
+  dialog p { font-size: 19px; line-height: 1.75; color: var(--muted); }
+  dialog strong { color: var(--ink); font-weight: 400; }
+  @media (max-width: 540px) {
+    nav, dialog { padding: 1.5rem; }
+    dialog { padding-top: 2.75rem; }
+    .tagline { bottom: 1.5rem; left: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+  <nav aria-label="Main">
+    <span class="wordmark">Fifteen</span>
+    <button id="open-thesis" type="button">thesis</button>
+  </nav>
+  <main>
+    <svg aria-hidden="true" width="300" height="320" viewBox="0 0 300 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1a1814" stroke-width="4" stroke-linecap="round">
+        <path d="M52 36h32v174"/>
+        <path d="M55 210h58" stroke-width="10"/>
+        <path d="M230 36h-92v92h72q42 0 42 50q0 54-58 54q-56 0-56-36"/>
+      </g>
+    </svg>
+    <p class="tagline">Fifteen people. Fifteen worlds.<br><em>One evening.</em></p>
+  </main>
+  <dialog id="thesis" aria-labelledby="thesis-label">
+    <form method="dialog"><button type="submit" autofocus>close ×</button></form>
+    <h1 id="thesis-label">Thesis</h1>
+    <p>We believe in the power of <strong>incredibly exciting people</strong> coming together, sharing ideas, and expanding one another’s minds.</p>
+    <p>This is an opportunity to step outside of one’s own shoes and experience <strong>fifteen lives</strong> in an evening.</p>
+    <p>Interdisciplinary discussion deserves its own casual environment.</p>
+  </dialog>
+  <script>
+    const thesis = document.querySelector('#thesis');
+    document.querySelector('#open-thesis').addEventListener('click', () => thesis.showModal());
+  </script>
+</body>
+</html>
