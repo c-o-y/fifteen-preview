@@ -1,5 +1,5 @@
 # Fifteen
 
-A static preview of the Fifteen landing page with its wordmark, typography, and thesis panel.
+The public Fifteen site: the dot convergence homepage, the thesis, and the contact page. Built from draft 15 of the full site.
 
-Open `index.html` in a browser to view it. No build step or backend is required.
+The member portal and member list stay out of this public repo. Open `index.html` in a browser to view it. No build step or backend is required.

@@ -1,99 +1,387 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fifteen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --cream: #f5f2ec;
-    --ink: #1a1814;
-    --muted: #6b6860;
-    --rule: rgb(26 24 20 / 10%);
-    --mono: 'DM Mono', monospace;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    background: var(--cream);
-    color: var(--ink);
-    font-family: 'Cormorant Garamond', serif;
-  }
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 2rem 3rem;
-    border-bottom: 1px solid var(--rule);
-  }
-  .wordmark, button, h1 { font: 300 12px var(--mono); letter-spacing: .15em; }
-  .wordmark, h1 { text-transform: uppercase; }
-  button { color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
-  button:hover { color: var(--ink); }
-  main { position: relative; flex: 1; display: grid; place-items: center; }
-  svg { max-width: 75vw; height: auto; }
-  .tagline {
-    position: absolute;
-    bottom: 3rem;
-    left: 3rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 18px;
-    font-style: italic;
-    line-height: 1.65;
-  }
-  .tagline em { color: var(--ink); font-style: normal; }
-  dialog {
-    width: min(500px, calc(100% - 2rem));
-    max-height: calc(100% - 2rem);
-    padding: 3rem;
-    border: 1px solid var(--rule);
-    background: var(--cream);
-    color: var(--ink);
-  }
-  dialog::backdrop { background: rgb(245 242 236 / 95%); }
-  dialog form { position: absolute; top: 1rem; right: 1rem; }
-  dialog h1 { margin: 0 0 1.5rem; }
-  dialog p { font-size: 19px; line-height: 1.75; color: var(--muted); }
-  dialog strong { color: var(--ink); font-weight: 400; }
-  @media (max-width: 540px) {
-    nav, dialog { padding: 1.5rem; }
-    dialog { padding-top: 2.75rem; }
-    .tagline { bottom: 1.5rem; left: 1.5rem; }
-  }
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; background:#FFFFFF; }
+:root {
+  --cream:#FFFFFF; --ink:#1A1814; --ink-light:#6B6860; --ink-faint:#B8B2A6;
+  --rule:rgba(26,24,20,0.1); --charcoal:#2C2C2C; --teal:#1F8A80;
+}
+body { min-height:100vh; background:#FFFFFF; color:var(--ink); font-family:"Cormorant Garamond",serif; }
+#app { min-height:100vh; height:100vh; display:flex; flex-direction:column; background:#FFFFFF; }
+
+nav { display:flex; align-items:center; justify-content:space-between; padding:2.25rem 4.5rem; flex-shrink:0; border-bottom:0.5px solid var(--rule); background:#FFFFFF; }
+.nav-logo { cursor:pointer; position:relative; display:inline-flex; align-items:center; justify-content:center; width:150px; height:54px; }
+.nav-logo .wm-word { font-family:"Fraunces",serif; font-weight:500; font-style:normal; font-size:28px; color:var(--charcoal); letter-spacing:-0.01em; position:relative; z-index:2; }
+.nav-logo .wm-orbit { position:absolute; inset:0; pointer-events:none; z-index:1; }
+.nav-logo .wm-orbit circle { fill:var(--teal); }
+.nav-links { display:flex; gap:3.5rem; align-items:center; }
+.nav-btn { font-family:"DM Mono",monospace; font-weight:300; font-size:15px; letter-spacing:0.08em; color:var(--ink-light); background:none; border:none; cursor:pointer; transition:color 0.2s; padding:0; }
+.nav-btn:hover { color:var(--ink); }
+.nav-btn.active { color:var(--ink); border-bottom:0.5px solid var(--ink); padding-bottom:2px; }
+
+.page { flex:1; display:flex; flex-direction:column; background:#FFFFFF; animation:rise 0.4s ease both; min-height:0; }
+@keyframes rise { from {opacity:0; transform:translateY(8px);} to {opacity:1; transform:none;} }
+@keyframes wmspin { from { transform:rotate(0deg);} to { transform:rotate(360deg);} }
+
+.home { flex:1; position:relative; overflow:hidden; width:100%; background:#FFFFFF; }
+#node-canvas { position:absolute; top:0; left:0; width:100%; height:100%; display:block; }
+
+.thesis-page { flex:1; display:flex; align-items:center; justify-content:center; padding:2rem 4.5rem; }
+.thesis-inner { max-width:1000px; width:100%; }
+.t-label { font-family:"DM Mono",monospace; font-weight:300; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:2.5rem; }
+.thesis-inner p { font-size:46px; font-weight:300; line-height:1.45; color:var(--ink); font-style:normal; }
+.thesis-inner p strong { font-weight:400; }
+
+.contact-page { flex:1; display:flex; align-items:center; justify-content:center; padding:2rem 4.5rem; }
+.contact-inner { max-width:520px; width:100%; }
+.contact-field { margin-bottom:2.25rem; }
+.contact-field label { display:block; font-family:"DM Mono",monospace; font-weight:300; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-light); margin-bottom:0.7rem; }
+.contact-field input, .contact-field textarea { width:100%; background:transparent; border:none; border-bottom:0.5px solid var(--rule); padding:0.5rem 0; font-family:"Cormorant Garamond",serif; font-size:24px; color:var(--ink); outline:none; transition:border-color 0.2s; resize:none; }
+.contact-field input:focus, .contact-field textarea:focus { border-bottom-color:var(--ink); }
+.contact-field textarea { min-height:80px; }
+.contact-thanks { font-family:"DM Mono",monospace; font-size:13px; letter-spacing:0.08em; color:var(--ink-light); display:none; text-align:center; padding:1.25rem 0; }
+
+.login-wrap { flex:1; display:flex; align-items:center; justify-content:center; }
+.login-card { width:380px; }
+.login-title { font-size:36px; font-weight:300; font-style:italic; margin-bottom:2.25rem; }
+.field { margin-bottom:1.75rem; }
+.field label { display:block; font-family:"DM Mono",monospace; font-weight:300; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-light); margin-bottom:0.55rem; }
+.field input { width:100%; background:transparent; border:none; border-bottom:0.5px solid var(--rule); padding:0.5rem 0; font-family:"Cormorant Garamond",serif; font-size:22px; color:var(--ink); outline:none; transition:border-color 0.2s; }
+.field input:focus { border-bottom-color:var(--ink); }
+.field input:-webkit-autofill, .field input:-webkit-autofill:focus, .contact-field input:-webkit-autofill { -webkit-box-shadow:0 0 0 1000px #FFFFFF inset !important; -webkit-text-fill-color:var(--ink) !important; transition:background-color 9999s ease-in-out 0s; }
+input, textarea { background-color:transparent !important; }
+.login-error { font-family:"DM Mono",monospace; font-size:12px; color:#A03030; margin-bottom:0.75rem; display:none; }
+.btn-enter { width:100%; background:var(--ink); color:var(--cream); border:none; padding:1rem; font-family:"DM Mono",monospace; font-weight:300; font-size:12px; letter-spacing:0.15em; cursor:pointer; transition:opacity 0.2s; border-radius:999px; }
+.btn-enter:hover { opacity:0.82; }
+
+.portal { flex:1; padding:0 0 4rem; overflow-y:auto; }
+.stats-bar { display:grid; grid-template-columns:1fr 1fr; border-bottom:0.5px solid var(--rule); margin-bottom:3rem; }
+.stat-item { padding:3rem 4.5rem; border-right:0.5px solid var(--rule); }
+.stat-item:last-child { border-right:none; }
+.stat-big { font-size:80px; font-weight:300; font-style:italic; line-height:1; margin-bottom:0.4rem; }
+.stat-lbl { font-family:"DM Mono",monospace; font-size:13px; font-weight:300; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink-faint); }
+.sec-row { display:flex; align-items:baseline; justify-content:space-between; padding:0 4.5rem; margin-bottom:1.4rem; }
+.sec-label { font-family:"DM Mono",monospace; font-weight:300; font-size:13px; letter-spacing:0.2em; text-transform:uppercase; color:var(--ink-faint); }
+.member-actions { display:flex; gap:2rem; }
+.member-action { font-family:"DM Mono",monospace; font-size:12px; font-weight:400; letter-spacing:0.1em; text-transform:uppercase; color:var(--teal); background:none; border:1px solid var(--teal); cursor:pointer; transition:all 0.2s; padding:0.6rem 1.4rem; border-radius:999px; }
+.member-action:hover { background:var(--teal); color:#FFFFFF; }
+.members-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); border-top:0.5px solid var(--rule); border-left:0.5px solid var(--rule); margin:0 4.5rem 3rem; }
+.member-tile { padding:1.75rem 1.6rem; background:#FFFFFF; transition:background 0.15s; cursor:pointer; border-right:0.5px solid var(--rule); border-bottom:0.5px solid var(--rule); }
+.member-tile:hover { background:rgba(26,24,20,0.05); }
+.m-cohort { font-family:"DM Mono",monospace; font-size:10px; color:var(--ink-faint); margin-bottom:8px; letter-spacing:0.1em; }
+.m-founder { font-family:"DM Mono",monospace; font-size:9px; color:var(--charcoal); letter-spacing:0.12em; text-transform:uppercase; border:0.5px solid var(--charcoal); padding:1px 6px; border-radius:999px; display:inline-block; margin-bottom:8px; }
+.m-name { font-size:30px; font-style:italic; line-height:1.12; }
+.events-list { padding:0 4.5rem; display:flex; flex-direction:column; }
+.event-row { display:flex; align-items:baseline; gap:2rem; padding:0.95rem 0; border-bottom:0.5px solid var(--rule); }
+.e-date { font-family:"DM Mono",monospace; font-size:12px; color:var(--ink-faint); font-weight:300; min-width:100px; }
+.e-name { font-size:18px; font-style:italic; font-weight:300; flex:1; }
+.e-tag { font-family:"DM Mono",monospace; font-size:10px; padding:2px 8px; border:0.5px solid var(--ink-faint); color:var(--ink-light); font-weight:300; letter-spacing:0.06em; }
+.e-tag.upcoming { border-color:var(--ink); color:var(--ink); }
+.signout-footer { padding:3rem 4.5rem 0; border-top:0.5px solid var(--rule); margin-top:2.5rem; display:flex; justify-content:flex-end; }
+.signout-link { font-family:"DM Mono",monospace; font-size:12px; font-weight:300; letter-spacing:0.1em; color:var(--ink-faint); background:none; border:none; cursor:pointer; transition:color 0.2s; padding:0; }
+.signout-link:hover { color:var(--ink); }
+
+.profile { flex:1; padding:0 4.5rem 4rem; overflow-y:auto; }
+.profile-back { display:inline-flex; align-items:center; gap:0.5rem; font-family:"DM Mono",monospace; font-size:12px; font-weight:300; letter-spacing:0.1em; color:var(--ink-light); background:none; border:none; padding:1.5rem 0 2.5rem; cursor:pointer; transition:color 0.2s; }
+.profile-back:hover { color:var(--ink); }
+.profile-header { display:grid; grid-template-columns:340px 1fr; gap:4rem; padding-bottom:3rem; border-bottom:0.5px solid var(--rule); margin-bottom:3rem; }
+.profile-sketch { width:100%; aspect-ratio:3/4; border:0.5px solid var(--rule); display:flex; align-items:center; justify-content:center; background:#FBFAF6; overflow:hidden; }
+.profile-sketch img { width:100%; height:100%; object-fit:contain; }
+.profile-sketch-label { font-family:"DM Mono",monospace; font-size:11px; font-weight:300; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint); text-align:center; padding:1rem; line-height:1.6; }
+.profile-meta { padding-top:0.5rem; }
+.profile-founder { font-family:"DM Mono",monospace; font-size:10px; color:var(--charcoal); letter-spacing:0.14em; text-transform:uppercase; border:0.5px solid var(--charcoal); padding:2px 10px; border-radius:999px; display:inline-block; margin-bottom:1.25rem; }
+.profile-cohort { font-family:"DM Mono",monospace; font-size:12px; font-weight:300; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:0.85rem; }
+.profile-name { font-size:60px; font-weight:300; font-style:italic; line-height:1.02; margin-bottom:0.6rem; }
+.profile-field { font-family:"DM Mono",monospace; font-size:13px; font-weight:300; letter-spacing:0.06em; color:var(--ink-light); margin-bottom:2rem; }
+.profile-links { display:flex; gap:0.75rem; flex-wrap:wrap; }
+.profile-link-pill { font-family:"DM Mono",monospace; font-size:11px; letter-spacing:0.1em; color:var(--ink-faint); border:0.5px solid var(--rule); padding:5px 14px; }
+.profile-body { display:flex; flex-direction:column; gap:2.25rem; max-width:760px; }
+.profile-section-label { font-family:"DM Mono",monospace; font-size:11px; font-weight:300; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:0.7rem; }
+.profile-section-content { font-size:21px; font-weight:300; font-style:italic; line-height:1.7; color:var(--ink-faint); min-height:3rem; border-bottom:0.5px solid var(--rule); padding-bottom:0.6rem; }
+.profile-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:2.25rem; }
+
+.overlay { position:fixed; inset:0; background:#FFFFFF; z-index:200; display:flex; align-items:center; justify-content:center; animation:rise 0.3s ease both; padding:2rem; }
+.overlay-inner { max-width:640px; width:100%; position:relative; }
+.o-close { position:absolute; top:-2.5rem; right:0; background:none; border:none; cursor:pointer; font-family:"DM Mono",monospace; font-size:12px; font-weight:300; letter-spacing:0.1em; color:var(--ink-light); }
+.o-close:hover { color:var(--ink); }
+.o-label { font-family:"DM Mono",monospace; font-weight:300; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:2.5rem; }
+.o-body p { font-size:46px; font-weight:300; line-height:1.45; color:var(--ink); font-style:normal; }
+.o-body p strong { font-weight:500; font-style:normal; }
+
+/* Forms modal (feedback/referral) */
+.form-modal { position:fixed; inset:0; background:#FFFFFF; z-index:210; display:flex; align-items:center; justify-content:center; animation:rise 0.3s ease both; padding:2rem; overflow-y:auto; }
+.form-modal-inner { max-width:520px; width:100%; position:relative; padding:3rem 0; }
+.form-modal-close { position:absolute; top:0.5rem; right:0; background:none; border:none; cursor:pointer; font-family:"DM Mono",monospace; font-size:12px; color:var(--ink-light); letter-spacing:0.1em; }
+.form-modal-close:hover { color:var(--ink); }
+.form-modal-label { font-family:"DM Mono",monospace; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:0.8rem; }
+.form-modal-title { font-size:34px; font-weight:300; font-style:italic; margin-bottom:0.6rem; }
+.form-modal-intro { font-family:"Cormorant Garamond",serif; font-size:18px; font-style:italic; color:var(--ink-light); margin-bottom:2.5rem; line-height:1.6; }
+
+@media (max-width:680px) {
+  nav { padding:1.5rem 1.5rem; }
+  .nav-logo { font-size:24px; }
+  .nav-links { gap:1.5rem; }
+  .nav-btn { font-size:12px; }
+  .thesis-page, .contact-page { padding:2rem 1.5rem; }
+  .thesis-inner p, .o-body p { font-size:23px; }
+  .stats-bar { grid-template-columns:1fr 1fr; }
+  .stat-item { padding:1.75rem 1.5rem; }
+  .stat-big { font-size:48px; }
+  .sec-row { padding:0 1.5rem; flex-direction:column; gap:0.75rem; }
+  .member-actions { gap:1.25rem; }
+  .members-grid { grid-template-columns:1fr 1fr; margin:0 1.5rem 2.5rem; }
+  .m-name { font-size:21px; }
+  .events-list { padding:0 1.5rem; }
+  .signout-footer { padding:2.5rem 1.5rem 0; }
+  .profile { padding:0 1.5rem 2.5rem; }
+  .profile-header { grid-template-columns:1fr; gap:2rem; }
+  .profile-name { font-size:40px; }
+  .profile-grid-2 { grid-template-columns:1fr; }
+}
 </style>
 </head>
 <body>
-  <nav aria-label="Main">
-    <span class="wordmark">Fifteen</span>
-    <button id="open-thesis" type="button">thesis</button>
-  </nav>
-  <main>
-    <svg aria-hidden="true" width="300" height="320" viewBox="0 0 300 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g stroke="#1a1814" stroke-width="4" stroke-linecap="round">
-        <path d="M52 36h32v174"/>
-        <path d="M55 210h58" stroke-width="10"/>
-        <path d="M230 36h-92v92h72q42 0 42 50q0 54-58 54q-56 0-56-36"/>
-      </g>
-    </svg>
-    <p class="tagline">Fifteen people. Fifteen worlds.<br><em>One evening.</em></p>
-  </main>
-  <dialog id="thesis" aria-labelledby="thesis-label">
-    <form method="dialog"><button type="submit" autofocus>close ×</button></form>
-    <h1 id="thesis-label">Thesis</h1>
-    <p>We believe in the power of <strong>incredibly exciting people</strong> coming together, sharing ideas, and expanding one another’s minds.</p>
-    <p>This is an opportunity to step outside of one’s own shoes and experience <strong>fifteen lives</strong> in an evening.</p>
-    <p>Interdisciplinary discussion deserves its own casual environment.</p>
-  </dialog>
-  <script>
-    const thesis = document.querySelector('#thesis');
-    document.querySelector('#open-thesis').addEventListener('click', () => thesis.showModal());
-  </script>
+<div id="app"></div>
+<script>
+
+</script>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+var state = { page:"home" };
+var canvasRAF = null;
+
+// ── CANVAS: exactly 15 ink dots + wispy brush connectors, random full-screen ──
+function initCanvas() {
+  var canvas = document.getElementById("node-canvas");
+  if (!canvas) return;
+  if (canvasRAF) { cancelAnimationFrame(canvasRAF); canvasRAF = null; }
+  var ctx = canvas.getContext("2d");
+  var W=0, H=0, sea=[], chosen=[], cloud=[], startTime=null;
+
+  var TEAL = "#1F8A80";
+
+  function buildTargets() {
+    var off = document.createElement("canvas");
+    off.width = W; off.height = H;
+    var octx = off.getContext("2d");
+    octx.fillStyle = "#000";
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    var size = Math.min(W, H) * 0.5;
+    octx.font = "700 " + size + "px Georgia, 'Times New Roman', serif";
+    octx.fillText("15", W/2, H/2 + size*0.02);
+    var img = octx.getImageData(0,0,W,H).data;
+    var pts = [];
+    var step = Math.max(4, Math.floor(size/30));
+    for (var y=0; y<H; y+=step)
+      for (var x=0; x<W; x+=step) {
+        if (img[(y*W+x)*4+3] > 128) pts.push({x:x, y:y});
+      }
+    return pts;
+  }
+
+  function build() {
+    cloud = buildTargets();
+
+    // 15 evenly-spaced anchor points within the digit
+    var anchors = [];
+    if (cloud.length > 0) {
+      for (var i=0;i<15;i++){
+        var idx = Math.floor((i+0.5)/15*cloud.length);
+        anchors.push(cloud[Math.min(idx, cloud.length-1)]);
+      }
+    }
+
+    // Sea of hundreds of wandering black dots
+    var seaCount = Math.max(220, Math.min(Math.floor(W*H/3200), 420));
+    sea = [];
+    for (var i=0;i<seaCount;i++){
+      sea.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx:(Math.random()-0.5)*1.4, vy:(Math.random()-0.5)*1.4,
+        r: 2 + Math.random()*2.4,
+        fade: 1
+      });
+    }
+
+    // Choose 15 of them at random to be the "chosen" — give them teal + targets
+    var picked = {};
+    chosen = [];
+    for (var i=0;i<15;i++){
+      var idx;
+      do { idx = Math.floor(Math.random()*sea.length); } while (picked[idx]);
+      picked[idx] = true;
+      var p = sea[idx];
+      p.chosen = true;
+      p.tx = anchors[i] ? anchors[i].x : W/2;
+      p.ty = anchors[i] ? anchors[i].y : H/2;
+      p.colorT = 0;
+      p.targetR = 5.5 + Math.random()*1.5;
+      chosen.push(p);
+    }
+    startTime = null;
+  }
+
+  function lerp(a,b,t){ return a+(b-a)*t; }
+
+  function draw(ts){
+    if (!startTime) startTime = ts;
+    var el = (ts - startTime)/1000;
+    ctx.clearRect(0,0,W,H);
+
+    var WANDER=2.4, HIGHLIGHT=3.4, CONVERGE=5.4;
+
+    // network lines among the sea while wandering
+    if (el < HIGHLIGHT) {
+      ctx.save();
+      var lim = Math.min(sea.length, 240); // cap pairs for perf
+      for (var i=0;i<lim;i++){
+        for (var j=i+1;j<lim;j++){
+          var a=sea[i], b=sea[j];
+          var dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy;
+          if (d2 < 9000) {
+            ctx.globalAlpha=(1-Math.sqrt(d2)/95)*0.07;
+            ctx.strokeStyle="#2C2C2C"; ctx.lineWidth=0.5;
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // update + draw sea
+    for (var i=0;i<sea.length;i++){
+      var p = sea[i];
+
+      if (!p.chosen) {
+        // wander always; after HIGHLIGHT begin fading out
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+        if (el > HIGHLIGHT) p.fade = Math.max(0, 1-(el-HIGHLIGHT)/1.4);
+        if (p.fade <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = 0.32 * p.fade;
+        ctx.fillStyle = "#181818";
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      } else {
+        // chosen
+        if (el < WANDER) {
+          p.x+=p.vx; p.y+=p.vy;
+          if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+        } else if (el < HIGHLIGHT) {
+          // glow teal in place, slow down
+          p.vx*=0.9; p.vy*=0.9; p.x+=p.vx; p.y+=p.vy;
+          p.colorT = Math.min(1,(el-WANDER)/(HIGHLIGHT-WANDER));
+        } else if (el < CONVERGE) {
+          var t=(el-HIGHLIGHT)/(CONVERGE-HIGHLIGHT);
+          var ease=t*t*(3-2*t);
+          p.x=lerp(p.x,p.tx,0.05+ease*0.10);
+          p.y=lerp(p.y,p.ty,0.05+ease*0.10);
+          p.colorT=1;
+        } else {
+          p.x=lerp(p.x,p.tx,0.2); p.y=lerp(p.y,p.ty,0.2); p.colorT=1;
+        }
+        var rr = lerp(p.r, p.targetR, p.colorT);
+        ctx.save();
+        // teal glow
+        ctx.globalAlpha = 0.16*p.colorT;
+        ctx.fillStyle = TEAL;
+        ctx.beginPath(); ctx.arc(p.x,p.y,rr+6,0,Math.PI*2); ctx.fill();
+        // body: blend black -> teal
+        var br = Math.round(lerp(24,31,p.colorT)), bg=Math.round(lerp(24,138,p.colorT)), bb=Math.round(lerp(24,128,p.colorT));
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = "rgb("+br+","+bg+","+bb+")";
+        ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ink fill of the digit once converged — BLACK so teal nodes pop on top
+    if (el >= CONVERGE - 0.2 && cloud.length) {
+      var fillT = Math.min(1,(el-(CONVERGE-0.2))/1.0);
+      ctx.save();
+      ctx.globalAlpha = 0.92*fillT;
+      ctx.fillStyle = "#181818";
+      for (var k=0;k<cloud.length;k++){ ctx.beginPath(); ctx.arc(cloud[k].x,cloud[k].y,3.4,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
+    }
+
+    canvasRAF = requestAnimationFrame(draw);
+  }
+
+  function measure(){
+    var rect=canvas.getBoundingClientRect();
+    W=Math.floor(rect.width); H=Math.floor(rect.height);
+    if(W===0||H===0){ setTimeout(measure,60); return; }
+    canvas.width=W; canvas.height=H; build(); canvasRAF=requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize", function(){
+    if(state.page!=="home") return;
+    var rect=canvas.getBoundingClientRect(); W=Math.floor(rect.width); H=Math.floor(rect.height);
+    canvas.width=W; canvas.height=H; build();
+  });
+  measure();
+}
+// ── NAV ───────────────────────────────────────────────────────────────────
+function navHTML(){
+  var p=state.page;
+  return '<nav><span class="nav-logo" onclick="go(\'home\')"><svg class=\"wm-orbit\" viewBox=\"0 0 150 54\"><g style=\"transform-origin:75px 27px;animation:wmspin 18s linear infinite\"><circle cx=\"145.0\" cy=\"27.0\" r=\"2.5\"/><circle cx=\"138.9\" cy=\"36.8\" r=\"2.5\"/><circle cx=\"121.8\" cy=\"44.8\" r=\"2.5\"/><circle cx=\"96.6\" cy=\"49.8\" r=\"2.5\"/><circle cx=\"67.7\" cy=\"50.9\" r=\"2.5\"/><circle cx=\"40.0\" cy=\"47.8\" r=\"2.5\"/><circle cx=\"18.4\" cy=\"41.1\" r=\"2.5\"/><circle cx=\"6.5\" cy=\"32.0\" r=\"2.5\"/><circle cx=\"6.5\" cy=\"22.0\" r=\"2.5\"/><circle cx=\"18.4\" cy=\"12.9\" r=\"2.5\"/><circle cx=\"40.0\" cy=\"6.2\" r=\"2.5\"/><circle cx=\"67.7\" cy=\"3.1\" r=\"2.5\"/><circle cx=\"96.6\" cy=\"4.2\" r=\"2.5\"/><circle cx=\"121.8\" cy=\"9.2\" r=\"2.5\"/><circle cx=\"138.9\" cy=\"17.2\" r=\"2.5\"/></g></svg><span class=\"wm-word\">fifteen</span></span><div class="nav-links">'
+    + '<button class="nav-btn '+(p==="thesis"?"active":"")+'" onclick="go(\'thesis\')">thesis</button>'
+    + '<button class="nav-btn '+(p==="contact"?"active":"")+'" onclick="go(\'contact\')">contact</button>'
+    + '</div></nav>';
+}
+
+function homePage(){ return '<div class="page"><div class="home"><canvas id="node-canvas"></canvas></div></div>'; }
+
+var THESIS_HTML = '<p>We believe in the power of exciting people coming together, sharing ideas, and stepping into one another\'s worlds. Each of you have incredible and entirely different experiences and perspectives — we simply hope to put everyone in the same room.</p>';
+
+function thesisPage(){
+  return '<div class="page thesis-page"><div class="thesis-inner"><div class="t-label">Thesis</div>'+THESIS_HTML+'</div></div>';
+}
+
+function contactPage(){
+  return '<div class="page contact-page"><div class="contact-inner">'
+    + '<div class="contact-field"><label>Name</label><input type="text" id="c-name"/></div>'
+    + '<div class="contact-field"><label>Email</label><input type="email" id="c-email"/></div>'
+    + '<div class="contact-field"><label>Message</label><textarea id="c-msg" rows="3"></textarea></div>'
+    + '<button class="btn-enter" id="c-btn" onclick="submitContact()">send</button>'
+    + '<div class="contact-thanks" id="c-thanks">received. thank you — we\'ll be in touch.</div>'
+    + '</div></div>';
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────────────────
+function submitContact(){
+  var n=document.getElementById("c-name").value.trim();
+  var e=document.getElementById("c-email").value.trim();
+  if(n&&e){ document.getElementById("c-btn").style.display="none"; document.getElementById("c-thanks").style.display="block"; }
+}
+function go(page){
+  state.page=page; render();
+}
+function openThesisOverlay(){
+  if(document.getElementById("thesis-overlay")) return;
+  var el=document.createElement("div");
+  el.className="overlay"; el.id="thesis-overlay";
+  el.innerHTML='<div class="overlay-inner"><button class="o-close" onclick="document.getElementById(\'thesis-overlay\').remove()">close ×</button>'
+    + '<div class="o-label">Thesis</div><div class="o-body">'+THESIS_HTML+'</div></div>';
+  document.body.appendChild(el);
+}
+function render(){
+  if(canvasRAF){ cancelAnimationFrame(canvasRAF); canvasRAF=null; }
+  var pages={home:homePage,thesis:thesisPage,contact:contactPage};
+  document.getElementById("app").innerHTML=navHTML()+(pages[state.page]||homePage)();
+  if(state.page==="home") setTimeout(initCanvas,60);
+}
+render();
+</script>
 </body>
 </html>
